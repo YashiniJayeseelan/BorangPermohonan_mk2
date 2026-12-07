@@ -34,7 +34,7 @@ if ($sumber == 'session' && isset($_SESSION['asrama'])) {
 <html lang="ms">
 <head>
     <meta charset="UTF-8">
-    <title>Borang Permohonan Asrama</title>
+    <title>Borang Permohonan JPKK</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body class="bg-light p-4">
@@ -51,7 +51,7 @@ if ($sumber == 'session' && isset($_SESSION['asrama'])) {
     </div>
 
     <div class="card p-4 shadow-sm">
-        <h3 class="mb-3">Borang Permohonan Asrama</h3>
+        <h3 class="mb-3">Borang Permohonan JPKK</h3>
 
         <?php if ($status != ''): ?>
             <div class="alert alert-success py-2"><?= htmlspecialchars($status) ?></div>
