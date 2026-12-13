@@ -8,6 +8,7 @@ $status = $_GET['status'] ?? '';
 $errors = $_SESSION['errors'] ?? [];
 unset($_SESSION['errors']);
 
+
 $data = [
     'nama'      => '',
     'no_matrik' => '',
