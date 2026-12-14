@@ -21,50 +21,56 @@
 
             <div class="card shadow-sm">
 
-                <div class="card-header bg-primary text-white text-center">
-                    <h4 class="mb-0">Borang Permohonan JPKK</h4>
+                <!-- Tajuk dan butang di bahagian atas -->
+                <div class="card-header bg-primary text-white">
+
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+                        <h4 class="mb-0">Borang Permohonan JPKK</h4>
+
+                        <div class="d-flex gap-2">
+
+                            <a href="index.php?sumber=session"
+                               class="btn btn-light btn-sm">
+                                Session
+                            </a>
+
+                            <a href="index.php?sumber=cookies"
+                               class="btn btn-success btn-sm">
+                                Cookies
+                            </a>
+
+                            <a href="index.php?sumber=mysql"
+                               class="btn btn-dark btn-sm">
+                                MySQL
+                            </a>
+
+                        </div>
+
+                    </div>
+
                 </div>
 
                 <div class="card-body">
 
                     <!-- Mesej berjaya -->
                     <?php if ($status != ''): ?>
+
                         <div class="alert alert-success">
                             <?= htmlspecialchars($status) ?>
                         </div>
+
                     <?php endif; ?>
 
-                    <!-- Butang pilihan sumber data -->
-                    <div class="d-flex flex-wrap gap-2 mb-3">
-
-                        <a href="index.php?sumber=session"
-                           class="btn btn-primary btn-sm">
-                            Session
-                        </a>
-
-                        <a href="index.php?sumber=cookies"
-                           class="btn btn-success btn-sm">
-                            Cookies
-                        </a>
-
-                        <a href="index.php?sumber=mysql"
-                           class="btn btn-dark btn-sm">
-                            MySQL
-                        </a>
-
-                        <a href="index.php?sumber=kosong"
-                           class="btn btn-secondary btn-sm">
-                            Reset
-                        </a>
-
-                    </div>
-
-                    <!-- Borang permohonan -->
+                    <!-- Borang Permohonan -->
                     <form action="proses.php" method="POST">
 
-                        <!-- Nama -->
+                        <!-- Nama Penuh -->
                         <div class="mb-3">
-                            <label class="form-label">Nama Penuh</label>
+
+                            <label class="form-label">
+                                Nama Penuh <span class="text-danger">*</span>
+                            </label>
 
                             <input type="text"
                                    name="nama"
@@ -76,11 +82,15 @@
                                     <?= htmlspecialchars($errors['nama']) ?>
                                 </small>
                             <?php endif; ?>
+
                         </div>
 
                         <!-- No Matrik -->
                         <div class="mb-3">
-                            <label class="form-label">No. Matrik</label>
+
+                            <label class="form-label">
+                                No. Matrik <span class="text-danger">*</span>
+                            </label>
 
                             <input type="text"
                                    name="no_matrik"
@@ -92,11 +102,15 @@
                                     <?= htmlspecialchars($errors['no_matrik']) ?>
                                 </small>
                             <?php endif; ?>
+
                         </div>
 
                         <!-- No Kad Pengenalan -->
                         <div class="mb-3">
-                            <label class="form-label">No. Kad Pengenalan</label>
+
+                            <label class="form-label">
+                                No. Kad Pengenalan <span class="text-danger">*</span>
+                            </label>
 
                             <input type="text"
                                    name="no_ic"
@@ -108,11 +122,15 @@
                                     <?= htmlspecialchars($errors['no_ic']) ?>
                                 </small>
                             <?php endif; ?>
+
                         </div>
 
                         <!-- No Telefon -->
                         <div class="mb-3">
-                            <label class="form-label">No. Telefon</label>
+
+                            <label class="form-label">
+                                No. Telefon <span class="text-danger">*</span>
+                            </label>
 
                             <input type="text"
                                    name="no_tel"
@@ -124,12 +142,15 @@
                                     <?= htmlspecialchars($errors['no_tel']) ?>
                                 </small>
                             <?php endif; ?>
+
                         </div>
 
                         <!-- Jantina -->
                         <div class="mb-3">
 
-                            <label class="form-label">Jantina</label>
+                            <label class="form-label">
+                                Jantina <span class="text-danger">*</span>
+                            </label>
 
                             <select name="jantina" class="form-select">
 
@@ -158,7 +179,9 @@
                         <!-- Semester -->
                         <div class="mb-3">
 
-                            <label class="form-label">Semester</label>
+                            <label class="form-label">
+                                Semester <span class="text-danger">*</span>
+                            </label>
 
                             <select name="semester" class="form-select">
 
@@ -183,10 +206,12 @@
 
                         </div>
 
-                        <!-- Alamat -->
+                        <!-- Alamat Rumah -->
                         <div class="mb-3">
 
-                            <label class="form-label">Alamat Rumah</label>
+                            <label class="form-label">
+                                Alamat Rumah <span class="text-danger">*</span>
+                            </label>
 
                             <textarea name="alamat"
                                       class="form-control"
@@ -212,10 +237,13 @@
                     </form>
 
                 </div>
+
             </div>
 
         </div>
+
     </div>
+
 </div>
 
 </body>
