@@ -1,7 +1,8 @@
+
 <?php
 session_start();
 
-
+// Ambil data daripada borang
 $nama      = trim($_POST['nama'] ?? '');
 $no_matrik = trim($_POST['no_matrik'] ?? '');
 $no_ic     = trim($_POST['no_ic'] ?? '');
@@ -10,8 +11,7 @@ $jantina   = trim($_POST['jantina'] ?? '');
 $semester  = trim($_POST['semester'] ?? '');
 $alamat    = trim($_POST['alamat'] ?? '');
 
-// Simpan mesej error
-
+// Semak input kosong
 $errors = [];
 
 if ($nama == '') {
@@ -42,8 +42,21 @@ if ($alamat == '') {
     $errors['alamat'] = "Sila isi Alamat Rumah.";
 }
 
+// Jika terdapat error
 if (!empty($errors)) {
+
     $_SESSION['errors'] = $errors;
+
+    // Simpan input lama
+    $_SESSION['old'] = [
+        'nama'      => $nama,
+        'no_matrik' => $no_matrik,
+        'no_ic'     => $no_ic,
+        'no_tel'    => $no_tel,
+        'jantina'   => $jantina,
+        'semester'  => $semester,
+        'alamat'    => $alamat
+    ];
 
     header("Location: index.php?sumber=kosong");
     exit;
@@ -60,18 +73,26 @@ $rekod = [
     'alamat'    => $alamat
 ];
 
-// 1. Session
+// 1. Simpan ke Session
 $_SESSION['asrama'] = $rekod;
 
-// 2. Cookies (300 saat)
+// 2. Simpan ke Cookies selama 300 saat
 setcookie("asrama", json_encode($rekod), time() + 300, "/");
 
-// 3. MySQL
+// 3. Simpan rekod baharu ke MySQL
 $conn = new mysqli("localhost", "root", "", "borangpermohonan");
 
-$stmt = $conn->prepare("INSERT INTO permohonan 
-(nama, no_matrik, no_ic, no_tel, jantina, semester, alamat) 
+if ($conn->connect_error) {
+    die("Sambungan database gagal: " . $conn->connect_error);
+}
+
+$stmt = $conn->prepare("INSERT INTO permohonan
+(nama, no_matrik, no_ic, no_tel, jantina, semester, alamat)
 VALUES (?, ?, ?, ?, ?, ?, ?)");
+
+if (!$stmt) {
+    die("Query gagal: " . $conn->error);
+}
 
 $stmt->bind_param(
     "sssssss",
@@ -84,12 +105,16 @@ $stmt->bind_param(
     $alamat
 );
 
-$stmt->execute();
+if ($stmt->execute()) {
 
-$stmt->close();
-$conn->close();
+    $stmt->close();
+    $conn->close();
 
-header("Location: index.php?sumber=session&status=Permohonan berjaya disimpan ke Session, Cookies dan MySQL!");
+    header("Location: index.php?sumber=session&status=Permohonan berjaya disimpan ke Session, Cookies dan MySQL!");
+    exit;
 
-exit;
+} else {
+    die("Rekod gagal disimpan: " . $stmt->error);
+}
+
 ?>

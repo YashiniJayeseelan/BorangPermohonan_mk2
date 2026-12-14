@@ -1,15 +1,15 @@
-<?php
 
+<?php
 session_start();
 
-$conn = new mysqli("localhost", "root", "", "borangpermohonan");
-
+// Paparan sumber data
 $sumber = $_GET['sumber'] ?? 'session';
 $status = $_GET['status'] ?? '';
 
+// Ambil error
 $errors = $_SESSION['errors'] ?? [];
-unset($_SESSION['errors']);
 
+// Data asal borang
 $data = [
     'nama'      => '',
     'no_matrik' => '',
@@ -20,25 +20,50 @@ $data = [
     'alamat'    => ''
 ];
 
-// Ambil data mengikut sumber
+// Ambil data daripada Session
 if ($sumber == 'session' && isset($_SESSION['asrama'])) {
 
-    $data = $_SESSION['asrama'];
+    $data = array_merge($data, $_SESSION['asrama']);
 
-} elseif ($sumber == 'cookies' && isset($_COOKIE['asrama'])) {
+}
 
-    $data = json_decode($_COOKIE['asrama'], true) ?? $data;
+// Ambil data daripada Cookies
+elseif ($sumber == 'cookies' && isset($_COOKIE['asrama'])) {
 
-} elseif ($sumber == 'mysql') {
+    $cookieData = json_decode($_COOKIE['asrama'], true);
 
-    $res = $conn->query("SELECT * FROM permohonan ORDER BY id DESC LIMIT 1");
-
-    if ($row = $res->fetch_assoc()) {
-        $data = $row;
+    if (is_array($cookieData)) {
+        $data = array_merge($data, $cookieData);
     }
 
 }
 
-require 'borang.view.php';
+// Ambil data daripada MySQL
+elseif ($sumber == 'mysql') {
 
-?>
+    $conn = new mysqli("localhost", "root", "", "borangpermohonan");
+
+    if (!$conn->connect_error) {
+
+        $res = $conn->query("SELECT * FROM permohonan ORDER BY id DESC LIMIT 1");
+
+        if ($res && $row = $res->fetch_assoc()) {
+            $data = array_merge($data, $row);
+        }
+
+        $conn->close();
+    }
+
+}
+
+// Kekalkan data lama jika validation gagal
+if (isset($_SESSION['old'])) {
+    $data = array_merge($data, $_SESSION['old']);
+}
+
+// Padam data sementara selepas digunakan
+unset($_SESSION['errors']);
+unset($_SESSION['old']);
+
+// Paparkan interface
+require 'borang.view.php';
