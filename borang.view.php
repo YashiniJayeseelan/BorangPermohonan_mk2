@@ -9,36 +9,6 @@
 
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-
-    <!-- Custom CSS -->
-    <style>
-        body {
-            background-color: #f0f4f8;
-        }
-
-        .container {
-            max-width: 650px;
-        }
-
-        .card {
-            border-radius: 12px;
-            border: none;
-        }
-
-        h3 {
-            color: #0d6efd;
-            font-weight: bold;
-        }
-
-        .form-control,
-        .form-select {
-            border-radius: 8px;
-        }
-
-        .btn {
-            border-radius: 8px;
-        }
-    </style>
 </head>
 
 

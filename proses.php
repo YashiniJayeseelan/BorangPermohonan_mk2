@@ -42,27 +42,7 @@ if ($alamat == '') {
     $errors['alamat'] = "Sila isi Alamat Rumah.";
 }
 
-// Jika terdapat error
-if (!empty($errors)) {
-
-    $_SESSION['errors'] = $errors;
-
-    // Simpan input lama
-    $_SESSION['old'] = [
-        'nama'      => $nama,
-        'no_matrik' => $no_matrik,
-        'no_ic'     => $no_ic,
-        'no_tel'    => $no_tel,
-        'jantina'   => $jantina,
-        'semester'  => $semester,
-        'alamat'    => $alamat
-    ];
-
-    header("Location: index.php?sumber=kosong");
-    exit;
-}
-
-// Simpan rekod
+// Simpan data borang
 $rekod = [
     'nama'      => $nama,
     'no_matrik' => $no_matrik,
@@ -73,48 +53,90 @@ $rekod = [
     'alamat'    => $alamat
 ];
 
+// Jika terdapat error
+if (!empty($errors)) {
+
+    $_SESSION['form_errors'] = $errors;
+    $_SESSION['form_old'] = $rekod;
+
+    header("Location: index.php?sumber=ralat");
+    exit;
+}
+
 // 1. Simpan ke Session
 $_SESSION['asrama'] = $rekod;
 
 // 2. Simpan ke Cookies selama 300 saat
 setcookie("asrama", json_encode($rekod), time() + 300, "/");
 
-// 3. Simpan rekod baharu ke MySQL
+// 3. Sambungan MySQL
 $conn = new mysqli("localhost", "root", "", "borangpermohonan");
 
 if ($conn->connect_error) {
     die("Sambungan database gagal: " . $conn->connect_error);
 }
 
-$stmt = $conn->prepare("INSERT INTO permohonan
-(nama, no_matrik, no_ic, no_tel, jantina, semester, alamat)
-VALUES (?, ?, ?, ?, ?, ?, ?)");
+// Semak rekod sedia ada
+$cek = $conn->query("SELECT id FROM permohonan ORDER BY id ASC LIMIT 1");
 
-if (!$stmt) {
-    die("Query gagal: " . $conn->error);
-}
+if ($cek && ($row = $cek->fetch_assoc())) {
 
-$stmt->bind_param(
-    "sssssss",
-    $nama,
-    $no_matrik,
-    $no_ic,
-    $no_tel,
-    $jantina,
-    $semester,
-    $alamat
-);
+    // Jika rekod sudah ada, UPDATE
+    $idRekod = (int)$row['id'];
 
-if ($stmt->execute()) {
+    $stmt = $conn->prepare("UPDATE permohonan SET
+        nama = ?,
+        no_matrik = ?,
+        no_ic = ?,
+        no_tel = ?,
+        jantina = ?,
+        semester = ?,
+        alamat = ?
+        WHERE id = ?");
 
-    $stmt->close();
-    $conn->close();
+    $stmt->bind_param(
+        "sssssssi",
+        $nama,
+        $no_matrik,
+        $no_ic,
+        $no_tel,
+        $jantina,
+        $semester,
+        $alamat,
+        $idRekod
+    );
 
-    header("Location: index.php?sumber=session&status=Permohonan berjaya disimpan ke Session, Cookies dan MySQL!");
-    exit;
+    $stmt->execute();
+    $mesej = "Rekod berjaya dikemas kini (UPDATE)!";
 
 } else {
-    die("Rekod gagal disimpan: " . $stmt->error);
+
+    // Jika rekod belum ada, INSERT
+    $stmt = $conn->prepare("INSERT INTO permohonan
+        (nama, no_matrik, no_ic, no_tel, jantina, semester, alamat)
+        VALUES (?, ?, ?, ?, ?, ?, ?)");
+
+    $stmt->bind_param(
+        "sssssss",
+        $nama,
+        $no_matrik,
+        $no_ic,
+        $no_tel,
+        $jantina,
+        $semester,
+        $alamat
+    );
+
+    $stmt->execute();
+    $mesej = "Rekod berjaya disimpan (INSERT)!";
+
 }
+
+$stmt->close();
+$conn->close();
+
+// Kembali ke index
+header("Location: index.php?sumber=session&status=" . urlencode($mesej));
+exit;
 
 ?>
