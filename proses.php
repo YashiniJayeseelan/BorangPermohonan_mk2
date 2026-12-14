@@ -30,12 +30,12 @@ if ($no_tel == '') {
     $errors['no_tel'] = "Sila isi No. Telefon.";
 }
 
-if ($semester == '') {
-    $errors['semester'] = "Sila pilih Semester.";
-}
-
 if ($jantina == '') {
     $errors['jantina'] = "Sila pilih Jantina.";
+}
+
+if ($semester == '') {
+    $errors['semester'] = "Sila pilih Semester.";
 }
 
 if ($alamat == '') {
@@ -63,25 +63,28 @@ if (!empty($errors)) {
     exit;
 }
 
-// 1. Simpan ke Session
+// 1. Simpan data ke Session
 $_SESSION['asrama'] = $rekod;
 
-// 2. Simpan ke Cookies selama 300 saat
+// 2. Simpan data ke Cookies selama 300 saat
 setcookie("asrama", json_encode($rekod), time() + 300, "/");
 
 // 3. Sambungan MySQL
 $conn = new mysqli("localhost", "root", "", "borangpermohonan");
 
+// Semak sambungan database
 if ($conn->connect_error) {
     die("Sambungan database gagal: " . $conn->connect_error);
 }
 
 // Semak rekod sedia ada
-$cek = $conn->query("SELECT id FROM permohonan ORDER BY id ASC LIMIT 1");
+$cek = $conn->query(
+    "SELECT id FROM permohonan ORDER BY id ASC LIMIT 1"
+);
 
+// Jika rekod sudah ada, UPDATE
 if ($cek && ($row = $cek->fetch_assoc())) {
 
-    // Jika rekod sudah ada, UPDATE
     $idRekod = (int)$row['id'];
 
     $stmt = $conn->prepare("UPDATE permohonan SET
@@ -106,12 +109,15 @@ if ($cek && ($row = $cek->fetch_assoc())) {
         $idRekod
     );
 
-    $stmt->execute();
-    $mesej = "Rekod berjaya dikemas kini (UPDATE)!";
+    if ($stmt->execute()) {
+        $mesej = "Rekod berjaya dikemas kini (UPDATE)!";
+    } else {
+        die("Rekod gagal dikemas kini: " . $stmt->error);
+    }
 
+// Jika rekod belum ada, INSERT
 } else {
 
-    // Jika rekod belum ada, INSERT
     $stmt = $conn->prepare("INSERT INTO permohonan
         (nama, no_matrik, no_ic, no_tel, jantina, semester, alamat)
         VALUES (?, ?, ?, ?, ?, ?, ?)");
@@ -127,16 +133,18 @@ if ($cek && ($row = $cek->fetch_assoc())) {
         $alamat
     );
 
-    $stmt->execute();
-    $mesej = "Rekod berjaya disimpan (INSERT)!";
-
+    if ($stmt->execute()) {
+        $mesej = "Rekod berjaya disimpan (INSERT)!";
+    } else {
+        die("Rekod gagal disimpan: " . $stmt->error);
+    }
 }
 
+// Tutup statement dan database
 $stmt->close();
 $conn->close();
 
-// Kembali ke index
+// Kembali ke halaman utama
 header("Location: index.php?sumber=session&status=" . urlencode($mesej));
 exit;
-
 ?>

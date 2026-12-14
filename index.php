@@ -2,9 +2,15 @@
 <?php
 session_start();
 
+// Sambungan database
 $conn = new mysqli("localhost", "root", "", "borangpermohonan");
 
-// Paparan sumber data
+// Semak sambungan database
+if ($conn->connect_error) {
+    die("Sambungan database gagal: " . $conn->connect_error);
+}
+
+// Tentukan sumber data
 $sumber = $_GET['sumber'] ?? 'session';
 $status = $_GET['status'] ?? '';
 
@@ -30,7 +36,7 @@ $errors = [
     'alamat'    => ''
 ];
 
-// Ambil error dan data lama
+// Ambil data dan error jika terdapat ralat
 if ($sumber == 'ralat') {
 
     if (isset($_SESSION['form_errors'])) {
@@ -43,12 +49,12 @@ if ($sumber == 'ralat') {
 
     unset($_SESSION['form_errors'], $_SESSION['form_old']);
 
-// Ambil data Session
+// Ambil data daripada Session
 } elseif ($sumber == 'session' && isset($_SESSION['asrama'])) {
 
     $data = array_merge($data, $_SESSION['asrama']);
 
-// Ambil data Cookies
+// Ambil data daripada Cookies
 } elseif ($sumber == 'cookies' && isset($_COOKIE['asrama'])) {
 
     $cookieData = json_decode($_COOKIE['asrama'], true);
@@ -57,17 +63,21 @@ if ($sumber == 'ralat') {
         $data = array_merge($data, $cookieData);
     }
 
-// Ambil data MySQL
+// Ambil data daripada MySQL
 } elseif ($sumber == 'mysql') {
 
-    $res = $conn->query("SELECT * FROM permohonan ORDER BY id ASC LIMIT 1");
+    $res = $conn->query(
+        "SELECT * FROM permohonan ORDER BY id ASC LIMIT 1"
+    );
 
     if ($res && ($row = $res->fetch_assoc())) {
         $data = array_merge($data, $row);
     }
 }
 
+// Tutup database
 $conn->close();
 
-// Paparkan interface
+// Paparkan borang
 require 'borang.view.php';
+?>
