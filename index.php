@@ -39,6 +39,6 @@ if ($sumber == 'session' && isset($_SESSION['asrama'])) {
 
 }
 
-require 'borang_view.php';
+require 'borang.view.php';
 
 ?>
